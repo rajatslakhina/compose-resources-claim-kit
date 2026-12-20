@@ -146,6 +146,10 @@ for an answer set.
   blind sets (14 OOM-kill statements in ComposeStopClaimKit's sets and one deploy statement, all of which hold) and
   flags none.
 - Linux: `swift:6.0` container: 0 diagnostics, 35 tests pass, demo output byte-identical to macOS (md5 `5e33244a...`).
+- **Set 5, written after the 1.0.1 fix (with history sentences, two-topic questions and CI "deploy" talk asked for)
+  and measured once on the released 1.0.1 tag: 1 of 30 correct flagged, 3 of 10 caught, 0 of 10 neighbours read.**
+  Not tuned on. The flagged answer is history the rule does not know ("Years ago the `deploy` section only meant
+  something to Swarm, but today a plain `docker compose up` ... puts the caps on"); it is the next patch's first item.
 
 ## Limits
 
@@ -169,7 +173,8 @@ for an answer set.
   ignored after a manual stop."). 1.0.1 needs a compose form of `deploy` (`deploy:`, `deploy.resources`, "deploy
   section/key/limits"), skips clauses about the past or Compose v1, and lets a short reply lean on the question only
   when the question's last sentence names no code outside resource limits. The 13 sentences are in `AdjacentTests`.
-  Blind sets 1-4 and the demo output are unchanged.
+  Blind sets 1-4 and the demo output are unchanged. A fifth blind set, measured once on the 1.0.1 tag, flagged 1 of
+  30 correct answers (history worded as "Years ago ..."), still open.
 - **1.0.0** (2026-12-20). First release.
 
 ## License
