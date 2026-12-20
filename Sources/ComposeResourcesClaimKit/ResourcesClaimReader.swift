@@ -59,14 +59,39 @@ public struct ResourcesClaimReader: Sendable {
             let reply = pronoun || ["yes", "no", "nope", "yep", "correct", "right"].contains {
                 raw.folded.hasPrefix($0 + ",") || raw.folded.hasPrefix($0 + " ")
             } || raw.split(separator: " ").count <= 8
-            let condition = stated ?? (reply ? question : nil) ?? (pronoun ? previous : nil)
+            let condition = stated ?? (reply && Self.asksAboutLimits(question) ? question : nil)
+                ?? (pronoun ? previous : nil)
             let scan = Scan(Clause(raw, condition: condition))
-            // A goal ("To cap memory, set `mem_limit`") or an instruction states nothing.
-            guard !scan.clause.isInstruction, !scan.clause.prose.hasPrefix("to ") else { continue }
+            // A goal ("To cap memory, set `mem_limit`") or an instruction states nothing, and neither does history
+            // ("Before Compose V2, `deploy` was ignored").
+            guard !scan.clause.isInstruction, !scan.clause.prose.hasPrefix("to "),
+                  !Words.containsAny(Sentences.plain(raw + " " + (stated ?? "")), Self.history) else { continue }
             kinds += FactReader.statements(scan, condition: condition, stated: stated)
                 .map { .statement($0.fact, says: $0.says) }
         }
         return kinds.map { ResourcesClaim(kind: $0, sentence: sentence) }
+    }
+
+    /// Words that put a clause in the past or in Compose v1.
+    static let history = ["used to", "older", "before compose v2", "before v2", "pre-v2", "v1 days", "v1", "back then",
+                          "previously", "originally", "historically", "in the past", "earlier versions",
+                          "old versions", "older versions", "compose v1", "docker-compose v1", "back in"]
+
+    /// Whether a short reply can lean on the question: its last sentence names no code outside resource limits
+    /// ("Is `restart: always` ignored after a manual stop?" asks about `restart`, whatever else the question set).
+    static func asksAboutLimits(_ question: String?) -> Bool {
+        guard let question else { return false }
+        let ask = Sentences.split(question.components(separatedBy: "\n")).last ?? question
+        return Sentences.codeSpans(ask).allSatisfy(resourceCode)
+    }
+
+    static let resourceMarks = ["mem", "cpu", "swap", "limit", "reserv", "deploy.resources", "pids", "oom", "gpu",
+                                "devices", "capabilities", "memory"]
+
+    static func resourceCode(_ span: String) -> Bool {
+        let code = span.lowercased()
+        return resourceMarks.contains { code.contains($0) }
+            || code.range(of: #"^['"]?[0-9][0-9.]*\s?[a-z]*['"]?$"#, options: .regularExpression) != nil
     }
 
     /// `docker stack deploy` in backticks reads as the words, so "only under `docker stack deploy`" is Swarm wording.

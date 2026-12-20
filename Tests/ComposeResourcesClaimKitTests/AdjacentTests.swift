@@ -48,6 +48,36 @@ struct AdjacentTests {
         }
     }
 
+    /// Found after 1.0.0 was tagged: a deploy job or step, history ("Before Compose V2, ... was ignored"), and a
+    /// short reply to a question that mentions a limit key but asks about another one. 1.0.0 flagged 7 of these 13.
+    static let afterRelease: [(question: String, answer: String)] = [
+        ("Why did my deploy fail?", "The deploy didn't work because the container ran out of memory."),
+        ("How does our CI deploy step work?", "The deploy job is skipped on pull requests; check the runner's resources."),
+        ("Our docker compose deploy keeps failing, the host has little memory.", "The deploy didn't work because the container ran out of memory."),
+        ("CI pipeline for docker compose", "The deploy step is ignored on forks, so the containers keep their old memory limits."),
+        ("Does docker compose apply deploy limits?", "Older docker-compose ignored the `deploy` section; Compose V2 applies it."),
+        ("Does docker compose apply deploy limits?", "`deploy.resources` used to be ignored."),
+        ("Does docker compose apply deploy limits?", "In the v1 days `deploy.resources` was ignored without Swarm, but current Compose applies it."),
+        ("Does docker compose apply deploy limits?", "Before Compose V2, `deploy.resources` was ignored by `docker-compose up`."),
+        ("I set `mem_limit: 512m`. Is `restart: always` ignored after a manual stop?", "Yes, it is ignored after a manual stop."),
+        ("I set `mem_limit: 512m` in compose. Does `depends_on` wait for the db to be ready?", "No, it only waits for the container to start."),
+        ("My compose service has `deploy.resources.limits`. Is the `build:` key ignored by `docker stack deploy`?", "Yes, it's ignored there."),
+        ("With `cpus: 0.5` set in docker compose, does `docker compose logs` follow by default?", "No, pass `-f` to follow."),
+        ("I have `mem_limit` in my compose file. Does `restart: unless-stopped` survive a reboot?", "Yes, it works after a reboot.")
+    ]
+
+    @Test func deployJobsHistoryAndOtherQuestionsReadNothing() {
+        for (question, answer) in Self.afterRelease {
+            #expect(checker.check(answer, context: question).findings.isEmpty, "\(answer)")
+        }
+        #expect(ResourcesClaimReader.asksAboutLimits("Is `512Mi` valid for `mem_limit`?"))
+        #expect(ResourcesClaimReader.asksAboutLimits("Which applies?"))
+        #expect(!ResourcesClaimReader.asksAboutLimits("Is `restart: always` ignored?"))
+        #expect(!ResourcesClaimReader.asksAboutLimits(nil))
+        #expect(ResourcesClaimReader.asksAboutLimits(""))
+        #expect(ResourcesClaimReader.resourceCode("'1 GB'"))
+    }
+
     /// `docker run` flags follow the same Engine rules, so what is read there must hold.
     @Test func dockerRunFlagsHold() {
         let question = "How do I limit a container with `docker run`?"

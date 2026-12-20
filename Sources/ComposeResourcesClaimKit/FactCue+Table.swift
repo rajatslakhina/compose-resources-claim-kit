@@ -1,10 +1,13 @@
 /// Phrases shared by several cues.
 enum Cue {
-    static let deploy = ["deploy", "deploy:", "deploy.resources", "deploy.resources.limits",
+    /// Not the bare word "deploy": a deploy job, step or pipeline is CI talk, not the compose key.
+    static let deploy = ["deploy:", "deploy: block", "deploy: section", "deploy: key", "deploy.resources",
+                         "deploy.resources.limits",
                          "deploy.resources.limits.memory", "deploy.resources.limits.cpus",
                          "deploy.resources.limits.pids", "resources.limits", "limits.memory", "limits.cpus",
                          "deploy key", "deploy keys", "deploy section", "deploy block", "deploy limits", "deploy limit",
-                         "deploy resources", "deploy.resources.reservations", "deploy.resources.reservations.memory"]
+                         "deploy resources", "deploy resource limits", "deploy memory limit", "deploy cpu limit",
+                         "deploy.resources.reservations", "deploy.resources.reservations.memory"]
     static let serviceKeys = ["mem_limit", "mem_limit:", "cpus", "cpus:", "pids_limit", "mem_reservation",
                               "service-level", "service level"]
     static let limitWords = ["limit", "limits", "limits:", "memory", "cpus", "cpu", "resources", "resources:", "cap",

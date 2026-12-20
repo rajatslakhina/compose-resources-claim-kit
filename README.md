@@ -86,6 +86,9 @@ print(later.repeatedCount, await ledger.statistics)
 
 ## How it reads an answer
 
+- **Not a claim.** A deploy job, step or pipeline is CI talk: the bare word "deploy" is not the compose key (1.0.1).
+  A clause in the past or in Compose v1 ("used to", "older", "before Compose V2", "in the v1 days") states nothing
+  about today.
 - **Gate.** A turn is read when it is about Compose (Docker or Compose words, a compose file, or keys only a compose
   file has, such as `mem_limit` and `deploy.resources`) and about resource limits. A turn whose answer names another
   tool with limits (Kubernetes, ECS, Nomad, the JVM, Node, systemd), or whose question does and says nothing of
@@ -98,7 +101,8 @@ print(later.repeatedCount, await ledger.statistics)
   the fact also needs, and a polarity phrase. A negation just before the phrase turns it; any other negation, a hedge,
   an instruction or a goal states nothing. A phrase inside a longer one of the other kind belongs to the longer one
   ("only works with"). A clause that opens on "it" or "they" points back at the clause before; a short reply, or one
-  that opens on "Yes,"/"No,", answers the question itself.
+  that opens on "Yes,"/"No,", answers the question itself, unless the question's last sentence asks about code
+  outside resource limits ("I set `mem_limit: 512m`. Is `restart: always` ignored?").
 - **Code.** In a fenced compose file (a top-level `services:`), each service's keys are read as dotted paths and
   checked the way Compose and the Engine checked them, unless the line before the block warns against it. `cpus` above
   the host's CPU count depends on the host, so it is not flagged.
@@ -119,8 +123,8 @@ for an answer set.
 ![Quality gates](Screenshots/quality-gates.svg)
 
 - `swift build --build-tests`: 0 warnings, 0 errors (Swift 6.4.4).
-- `swift test --enable-code-coverage --no-parallel`: 34 tests in 10 suites, 0 failures.
-- `llvm-cov report`: 100.00% of lines (989) and functions on all 16 library files (regions 98.89%).
+- `swift test --enable-code-coverage --no-parallel`: 35 tests in 10 suites, 0 failures.
+- `llvm-cov report`: 100.00% of lines (1009) and functions on all 16 library files (regions 98.91%).
 - `swiftlint lint --strict`: 0 violations (SwiftLint 0.63.2).
 - Parity: the compose-file reader finds a problem in exactly the 15 oracle cases Compose or the Engine refused (the
   16th, `cpus` above the VM's 2 CPUs, depends on the host and is left alone), and none in the other 37.
@@ -141,7 +145,7 @@ for an answer set.
   and arithmetic) flag 0 of this kit's 120 correct answers; this kit reads 15 of the 2073 answers in the siblings'
   blind sets (14 OOM-kill statements in ComposeStopClaimKit's sets and one deploy statement, all of which hold) and
   flags none.
-- Linux: `swift:6.0` container: 0 diagnostics, 34 tests pass, demo output byte-identical to macOS (md5 `5e33244a...`).
+- Linux: `swift:6.0` container: 0 diagnostics, 35 tests pass, demo output byte-identical to macOS (md5 `5e33244a...`).
 
 ## Limits
 
@@ -155,6 +159,18 @@ for an answer set.
   host is never flagged in a compose file, because the kit does not know the reader's host.
 - Numbers in prose are not converted (an answer saying `memswap_limit: 1g` gives "1g of swap" is not caught unless it
   also says how `memswap_limit` counts).
+
+## Changes
+
+- **1.0.1** (2026-12-20). A probe of the released 1.0.0 with ordinary Docker talk flagged 7 of 13 correct answers:
+  a deploy job or step ("The deploy didn't work because the container ran out of memory"), history ("Before Compose
+  V2, `deploy.resources` was ignored by `docker-compose up`"), and short replies to a question that names a limit key
+  but asks about another ("I set `mem_limit: 512m`. Is `restart: always` ignored after a manual stop?" / "Yes, it is
+  ignored after a manual stop."). 1.0.1 needs a compose form of `deploy` (`deploy:`, `deploy.resources`, "deploy
+  section/key/limits"), skips clauses about the past or Compose v1, and lets a short reply lean on the question only
+  when the question's last sentence names no code outside resource limits. The 13 sentences are in `AdjacentTests`.
+  Blind sets 1-4 and the demo output are unchanged.
+- **1.0.0** (2026-12-20). First release.
 
 ## License
 
