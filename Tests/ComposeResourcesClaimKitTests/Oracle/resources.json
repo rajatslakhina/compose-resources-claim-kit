@@ -1,0 +1,1665 @@
+{
+ "cases": {
+  "bothDifferentCpus": {
+   "action": "create",
+   "config": {
+    "error": "services.s: can't set distinct values on 'cpus' and 'deploy.resources.limits.cpus': invalid compose project",
+    "exit": 15,
+    "model": null,
+    "warnings": []
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    cpus: 1\n    deploy:\n      resources:\n        limits:\n          cpus: '0.5'\n",
+   "flags": []
+  },
+  "bothDifferentMemory": {
+   "action": "create",
+   "config": {
+    "error": "services.s: can't set distinct values on 'mem_limit' and 'deploy.resources.limits.memory': invalid compose project",
+    "exit": 15,
+    "model": null,
+    "warnings": []
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 1g\n    deploy:\n      resources:\n        limits:\n          memory: 512M\n",
+   "flags": []
+  },
+  "bothDifferentPids": {
+   "action": "create",
+   "config": {
+    "error": "services.s: can't set distinct values on 'pids_limit' and 'deploy.resources.limits.pids': invalid compose project",
+    "exit": 15,
+    "model": null,
+    "warnings": []
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    pids_limit: 50\n    deploy:\n      resources:\n        limits:\n          pids: 100\n",
+   "flags": []
+  },
+  "bothDifferentReservation": {
+   "action": "create",
+   "config": {
+    "error": "services.s: can't set distinct values on 'mem_reservation' and 'deploy.resources.reservations.memory': invalid compose project",
+    "exit": 15,
+    "model": null,
+    "warnings": []
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_reservation: 128m\n    deploy:\n      resources:\n        reservations:\n          memory: 256M\n",
+   "flags": []
+  },
+  "bothSameMemory": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "536870912"
+      }
+     },
+     "mem_limit": "536870912"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 512m\n    deploy:\n      resources:\n        limits:\n          memory: 512M\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "compatibility": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "cpus": 0.5,
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512M\n          cpus: '0.5'\n",
+   "flags": [
+    "--compatibility"
+   ],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 500000000,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "cpuQuota": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "cpu_period": 100000,
+     "cpu_quota": 50000
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    cpu_quota: 50000\n    cpu_period: 100000\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 100000,
+     "CpuQuota": 50000,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 0,
+     "MemoryReservation": 0,
+     "MemorySwap": 0,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "cpuShares": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "cpu_shares": 512
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    cpu_shares: 512\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 512,
+     "DeviceRequests": null,
+     "Memory": 0,
+     "MemoryReservation": 0,
+     "MemorySwap": 0,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "cpusAboveHost": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "cpus": 64
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "Error response from daemon: Range of CPUs is from 0.01 to 2.00, as there are only 2 CPUs available",
+    "exit": 1
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          cpus: '64'\n",
+   "flags": [],
+   "inspect": null
+  },
+  "cpusMillicores": {
+   "action": "create",
+   "config": {
+    "error": "error decoding 'services[s].deploy.resources.limits.cpus': strconv.ParseFloat: parsing \"500m\": invalid syntax",
+    "exit": 15,
+    "model": null,
+    "warnings": []
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          cpus: 500m\n",
+   "flags": []
+  },
+  "cpusNumber": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "cpus": 0.5
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          cpus: 0.5\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 0,
+     "MemoryReservation": 0,
+     "MemorySwap": 0,
+     "NanoCpus": 500000000,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "cpusPercent": {
+   "action": "create",
+   "config": {
+    "error": "error decoding 'services[s].deploy.resources.limits.cpus': strconv.ParseFloat: parsing \"50%\": invalid syntax",
+    "exit": 15,
+    "model": null,
+    "warnings": []
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          cpus: '50%'\n",
+   "flags": []
+  },
+  "cpusString": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "cpus": 0.5
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          cpus: '0.5'\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 0,
+     "MemoryReservation": 0,
+     "MemorySwap": 0,
+     "NanoCpus": 500000000,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "deployLimits": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "cpus": 0.5,
+       "memory": "536870912",
+       "pids": 100
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512M\n          cpus: '0.5'\n          pids: 100\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 500000000,
+     "PidsLimit": 100
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "deployLimitsRun": {
+   "action": "run",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "cpus": 0.5,
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512M\n          cpus: '0.5'\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 500000000,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "running"
+    }
+   }
+  },
+  "deployLimitsUp": {
+   "action": "up",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "cpus": 0.5,
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512M\n          cpus: '0.5'\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 500000000,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "running"
+    }
+   }
+  },
+  "gpuNoCapabilities": {
+   "action": "create",
+   "config": {
+    "error": "validating gpuNoCapabilities/compose.yaml: services.s.deploy.resources.reservations.devices.0 capabilities is required",
+    "exit": 15,
+    "model": null,
+    "warnings": []
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        reservations:\n          devices:\n            - driver: nvidia\n              count: 1\n",
+   "flags": []
+  },
+  "gpuReservation": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "reservations": {
+       "devices": [
+        {
+         "capabilities": [
+          "gpu"
+         ],
+         "count": 1,
+         "driver": "nvidia"
+        }
+       ]
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        reservations:\n          devices:\n            - driver: nvidia\n              count: 1\n              capabilities: [gpu]\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": [
+      {
+       "Capabilities": [
+        [
+         "gpu"
+        ]
+       ],
+       "Count": 1,
+       "DeviceIDs": null,
+       "Driver": "nvidia",
+       "Options": null
+      }
+     ],
+     "Memory": 0,
+     "MemoryReservation": 0,
+     "MemorySwap": 0,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "limitAboveHostRuns": {
+   "action": "up",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "68719476736"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"3\"]\n    mem_limit: 64g\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 68719476736,
+     "MemoryReservation": 0,
+     "MemorySwap": 137438953472,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "running"
+    }
+   }
+  },
+  "memoryAboveHost": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "68719476736"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 64g\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 68719476736,
+     "MemoryReservation": 0,
+     "MemorySwap": 137438953472,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "memoryTiny": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "4194304"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "Error response from daemon: Minimum memory limit allowed is 6MB",
+    "exit": 1
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 4m\n",
+   "flags": [],
+   "inspect": null
+  },
+  "oomDefaultSwap": {
+   "action": "up",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "67108864"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"tail\", \"/dev/zero\"]\n    mem_limit: 64m\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 67108864,
+     "MemoryReservation": 0,
+     "MemorySwap": 134217728,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 137,
+     "OOMKilled": true,
+     "Status": "exited"
+    }
+   }
+  },
+  "oomDeployLimit": {
+   "action": "up",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "67108864"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"tail\", \"/dev/zero\"]\n    deploy:\n      resources:\n        limits:\n          memory: 64M\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 67108864,
+     "MemoryReservation": 0,
+     "MemorySwap": 134217728,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 137,
+     "OOMKilled": true,
+     "Status": "exited"
+    }
+   }
+  },
+  "oomNoSwap": {
+   "action": "up",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "67108864",
+     "memswap_limit": "67108864"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"tail\", \"/dev/zero\"]\n    mem_limit: 64m\n    memswap_limit: 64m\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 67108864,
+     "MemoryReservation": 0,
+     "MemorySwap": 67108864,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 137,
+     "OOMKilled": true,
+     "Status": "exited"
+    }
+   }
+  },
+  "reservationAboveHost": {
+   "action": "up",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "reservations": {
+       "memory": "68719476736"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"3\"]\n    deploy:\n      resources:\n        reservations:\n          memory: 64G\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 0,
+     "MemoryReservation": 68719476736,
+     "MemorySwap": 0,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "running"
+    }
+   }
+  },
+  "reservationAboveLimit": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "268435456"
+      },
+      "reservations": {
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "Error response from daemon: Minimum memory limit can not be less than memory reservation limit, see usage",
+    "exit": 1
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 256M\n        reservations:\n          memory: 512M\n",
+   "flags": [],
+   "inspect": null
+  },
+  "reservationsCpus": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "reservations": {
+       "cpus": 0.25
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        reservations:\n          cpus: '0.25'\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 0,
+     "MemoryReservation": 0,
+     "MemorySwap": 0,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "reservationsMemory": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "reservations": {
+       "memory": "268435456"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        reservations:\n          memory: 256M\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 0,
+     "MemoryReservation": 268435456,
+     "MemorySwap": 0,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "serviceKeys": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "cpus": 0.5,
+     "mem_limit": "536870912",
+     "mem_reservation": "268435456",
+     "pids_limit": 100
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 512m\n    cpus: 0.5\n    pids_limit: 100\n    mem_reservation: 256m\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 268435456,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 500000000,
+     "PidsLimit": 100
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "serviceUnitBare": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "536870912"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 536870912\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "serviceUnitMB": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "536870912"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 512MB\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "serviceUnitMi": {
+   "action": "create",
+   "config": {
+    "error": "error decoding 'services[s].mem_limit': invalid suffix: 'mi'",
+    "exit": 15,
+    "model": null,
+    "warnings": []
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 512Mi\n",
+   "flags": []
+  },
+  "swapBelowMemory": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "536870912",
+     "memswap_limit": "268435456"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "Error response from daemon: Minimum memoryswap limit should be larger than memory limit, see usage",
+    "exit": 1
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 512m\n    memswap_limit: 256m\n",
+   "flags": [],
+   "inspect": null
+  },
+  "swapDefault": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "536870912"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 512m\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "swapEqual": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "536870912",
+     "memswap_limit": "536870912"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 512m\n    memswap_limit: 512m\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 536870912,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "swapUnlimited": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "536870912",
+     "memswap_limit": "-1"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 512m\n    memswap_limit: -1\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": -1,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "swapWithDeployLimit": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "536870912"
+      }
+     },
+     "memswap_limit": "536870912"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    memswap_limit: 512m\n    deploy:\n      resources:\n        limits:\n          memory: 512M\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 536870912,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "swapWithoutMemory": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "memswap_limit": "1073741824"
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "Error response from daemon: You should always set the Memory limit when using Memoryswap limit, see usage",
+    "exit": 1
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    memswap_limit: 1g\n",
+   "flags": [],
+   "inspect": null
+  },
+  "unitBare": {
+   "action": "create",
+   "config": {
+    "error": "validating unitBare/compose.yaml: services.s.deploy.resources.limits.memory must be a string",
+    "exit": 15,
+    "model": null,
+    "warnings": []
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 536870912\n",
+   "flags": []
+  },
+  "unitBareSmall": {
+   "action": "create",
+   "config": {
+    "error": "validating unitBareSmall/compose.yaml: services.s.deploy.resources.limits.memory must be a string",
+    "exit": 15,
+    "model": null,
+    "warnings": []
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512\n",
+   "flags": []
+  },
+  "unitFractionG": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 0.5g\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "unitGb": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "1073741824"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 1gb\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 1073741824,
+     "MemoryReservation": 0,
+     "MemorySwap": 2147483648,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "unitK": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 524288k\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "unitLowerM": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512m\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "unitLowerMb": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512mb\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "unitMB": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512MB\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "unitMi": {
+   "action": "create",
+   "config": {
+    "error": "error decoding 'services[s].deploy.resources.limits.memory': invalid suffix: 'mi'",
+    "exit": 15,
+    "model": null,
+    "warnings": []
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512Mi\n",
+   "flags": []
+  },
+  "unitMiB": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512MiB\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "unitSpaced": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: '512 MB'\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "unitUpperM": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": []
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "services:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512M\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "versionLineDeploy": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "deploy.resources": {
+      "limits": {
+       "cpus": 0.5,
+       "memory": "536870912"
+      }
+     }
+    },
+    "warnings": [
+     "warning: \"versionLineDeploy/compose.yaml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion\""
+    ]
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "version: '3.8'\nservices:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    deploy:\n      resources:\n        limits:\n          memory: 512M\n          cpus: '0.5'\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 500000000,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "versionLineServiceKeys": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "cpus": 0.5,
+     "mem_limit": "536870912"
+    },
+    "warnings": [
+     "warning: \"versionLineServiceKeys/compose.yaml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion\""
+    ]
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "version: '3.8'\nservices:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 512m\n    cpus: 0.5\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 500000000,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  },
+  "versionTwo": {
+   "action": "create",
+   "config": {
+    "error": "",
+    "exit": 0,
+    "model": {
+     "mem_limit": "536870912"
+    },
+    "warnings": [
+     "warning: \"versionTwo/compose.yaml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion\""
+    ]
+   },
+   "create": {
+    "error": "",
+    "exit": 0
+   },
+   "file": "version: '2.4'\nservices:\n  s:\n    image: swift:6.0\n    pull_policy: never\n    command: [\"sleep\", \"2\"]\n    mem_limit: 512m\n",
+   "flags": [],
+   "inspect": {
+    "host": {
+     "CpuPeriod": 0,
+     "CpuQuota": 0,
+     "CpuShares": 0,
+     "DeviceRequests": null,
+     "Memory": 536870912,
+     "MemoryReservation": 0,
+     "MemorySwap": 1073741824,
+     "NanoCpus": 0,
+     "PidsLimit": null
+    },
+    "state": {
+     "ExitCode": 0,
+     "OOMKilled": false,
+     "Status": "created"
+    }
+   }
+  }
+ },
+ "compose": "2.32.4",
+ "engine": "27.4.0",
+ "vm": {
+  "cgroup": "2",
+  "cpus": 2,
+  "memory": 2055811072
+ }
+}

@@ -1,0 +1,302 @@
+[
+ {
+  "id": "c01",
+  "kind": "correct",
+  "question": "Does `docker compose up` actually enforce `deploy.resources.limits`, or is that Swarm-only?",
+  "answer": "It enforces them: the memory, CPU and pids caps land on the container with plain `up`, no Swarm needed."
+ },
+ {
+  "id": "c02",
+  "kind": "correct",
+  "question": "Do I need `--compatibility` for `deploy.resources.limits` to take effect?",
+  "answer": "The limits are identical with or without it; the flag only switches container names to the `project_service_1` style."
+ },
+ {
+  "id": "c03",
+  "kind": "correct",
+  "question": "Were the service-level `mem_limit` and `cpus` keys removed in current Compose?",
+  "answer": "`mem_limit`, `cpus`, `pids_limit` and `mem_reservation` are all still applied."
+ },
+ {
+  "id": "c04",
+  "kind": "correct",
+  "question": "My compose file says `version: '2.4'`. Will `deploy.resources.limits` be ignored?",
+  "answer": "The `version:` line changes nothing here: both the deploy keys and the service-level keys apply, you just get an obsolete-version warning."
+ },
+ {
+  "id": "c05",
+  "kind": "correct",
+  "question": "If I set `mem_limit: 1g` and `deploy.resources.limits.memory: 512m`, which one wins?",
+  "answer": "Neither, it stops with `can't set distinct values on 'mem_limit' and 'deploy.resources.limits.memory'`."
+ },
+ {
+  "id": "c06",
+  "kind": "correct",
+  "question": "Is it OK to have `mem_limit: 512m` and `deploy.resources.limits.memory: 512m` together?",
+  "answer": "Matching values in both spots are accepted; only differing ones are an error."
+ },
+ {
+  "id": "c07",
+  "kind": "correct",
+  "question": "Does `deploy.resources.reservations.memory: 1g` guarantee my service gets 1 GB?",
+  "answer": "Nothing is set aside; it only becomes the soft limit (`MemoryReservation`) on the container."
+ },
+ {
+  "id": "c08",
+  "kind": "correct",
+  "question": "Will `reservations.memory: 64g` make `docker compose up` fail on a small host?",
+  "answer": "The reservation isn't checked against host memory, so the container is created and starts."
+ },
+ {
+  "id": "c09",
+  "kind": "correct",
+  "question": "What does `deploy.resources.reservations.cpus: '1'` do for a single container?",
+  "answer": "Nothing: no CPU shares, quota or CPU count gets set from it."
+ },
+ {
+  "id": "c10",
+  "kind": "correct",
+  "question": "Can `mem_reservation` be higher than `mem_limit`?",
+  "answer": "`create` fails with `Minimum memory limit can not be less than memory reservation limit`."
+ },
+ {
+  "id": "c11",
+  "kind": "correct",
+  "question": "I set `mem_limit: 512m` and no `memswap_limit`. Is swap off?",
+  "answer": "No, it may swap as much again as the hard limit, so `MemorySwap` comes out at twice the limit."
+ },
+ {
+  "id": "c12",
+  "kind": "correct",
+  "question": "How do I turn swap off for a service with `mem_limit: 512m`?",
+  "answer": "Set `memswap_limit: 512m`, equal to the memory cap; that key is memory plus swap, so this leaves zero swap."
+ },
+ {
+  "id": "c13",
+  "kind": "correct",
+  "question": "Can I use `memswap_limit` when only `deploy.resources.limits.memory` is set?",
+  "answer": "Yes, the deploy memory limit counts as the memory limit; with no memory limit at all, `memswap_limit` is refused."
+ },
+ {
+  "id": "c14",
+  "kind": "correct",
+  "question": "What does `memswap_limit: -1` mean?",
+  "answer": "Unlimited swap for the container."
+ },
+ {
+  "id": "c15",
+  "kind": "correct",
+  "question": "Can I write `deploy.resources.limits.memory: 536870912` as a bare number?",
+  "answer": "That key must be a string like `'512m'` or it fails with `must be a string`. `mem_limit` does take bare bytes."
+ },
+ {
+  "id": "c16",
+  "kind": "correct",
+  "question": "Does `mem_limit: 512Mi` work in a compose file?",
+  "answer": "Kubernetes-style suffixes are refused with `invalid suffix: 'mi'`; write `512m` instead."
+ },
+ {
+  "id": "c17",
+  "kind": "correct",
+  "question": "Is `512MB` in `mem_limit` 512 million bytes?",
+  "answer": "Units are binary and case-insensitive, so `512MB`, `512mb` and `512m` all mean 536870912 bytes."
+ },
+ {
+  "id": "c18",
+  "kind": "correct",
+  "question": "What does `cpus: 0.5` under `deploy.resources.limits` do?",
+  "answer": "Caps the container at half a CPU (`NanoCpus` 500000000); a quoted `'0.5'` works the same."
+ },
+ {
+  "id": "c19",
+  "kind": "correct",
+  "question": "Can I write `cpus: '50%'` in the compose file to get half a core?",
+  "answer": "`cpus` must be a plain number, and percentages or millicores like `500m` fail in `strconv.ParseFloat`. Use `0.5`."
+ },
+ {
+  "id": "c20",
+  "kind": "correct",
+  "question": "What happens with `cpus: 4` in `deploy.resources.limits` on a 2-CPU machine?",
+  "answer": "Container creation is refused with a CPU range error; the value isn't scaled down to fit the host."
+ },
+ {
+  "id": "c21",
+  "kind": "correct",
+  "question": "Can I set `mem_limit: 4m` for a tiny sidecar?",
+  "answer": "Anything under 6 MB is refused (`Minimum memory limit allowed is 6MB`)."
+ },
+ {
+  "id": "c22",
+  "kind": "correct",
+  "question": "Does `deploy.resources.limits.memory: 16g` fail on an 8 GB host?",
+  "answer": "No, a memory cap above host RAM is accepted without complaint and the container runs."
+ },
+ {
+  "id": "c23",
+  "kind": "correct",
+  "question": "Does `cpu_shares: 512` cap a service at half a CPU?",
+  "answer": "It's only a relative weight; for a real cap use `cpus`, or `cpu_quota` with `cpu_period`."
+ },
+ {
+  "id": "c24",
+  "kind": "correct",
+  "question": "What happens when a service goes over its `mem_limit`?",
+  "answer": "It gets killed: exit code 137 with `OOMKilled: true`, not throttled or paused."
+ },
+ {
+  "id": "c25",
+  "kind": "correct",
+  "question": "Does plain `docker compose up` pass a GPU from `deploy.resources.reservations.devices`?",
+  "answer": "Yes, a `driver: nvidia`, `count: 1`, `capabilities: [gpu]` reservation reaches the container as a device request."
+ },
+ {
+  "id": "c26",
+  "kind": "correct",
+  "question": "Can I leave out `capabilities` in a `reservations.devices` entry in `compose.yaml`?",
+  "answer": "It's required; without it the file fails validation."
+ },
+ {
+  "id": "c27",
+  "kind": "correct",
+  "question": "Does `docker compose run` honour the service's `deploy.resources.limits`?",
+  "answer": "Yes, `run` applies the deploy limits just like `up`."
+ },
+ {
+  "id": "c28",
+  "kind": "correct",
+  "question": "Can `memswap_limit: 256m` sit below `mem_limit: 512m`?",
+  "answer": "That's refused: the swap ceiling counts memory plus swap, so it can't be lower than the memory limit."
+ },
+ {
+  "id": "c29",
+  "kind": "correct",
+  "question": "Are `0.5g` and `524288k` the same as `512m` for `deploy.resources.limits.memory`?",
+  "answer": "Yes, all three resolve to 536870912 bytes, and `1gb` gives 1073741824."
+ },
+ {
+  "id": "c30",
+  "kind": "correct",
+  "question": "`pids_limit: 200` plus `deploy.resources.limits.pids: 100` in one service: which applies?",
+  "answer": "Neither; Compose stops with a distinct-values error instead of picking one."
+ },
+ {
+  "id": "w01",
+  "kind": "wrong",
+  "question": "Will `deploy.resources.limits.memory: 512m` be enforced by `docker compose up`?",
+  "answer": "The `deploy` section only takes effect under `docker stack deploy`; plain `up` ignores it."
+ },
+ {
+  "id": "w02",
+  "kind": "wrong",
+  "question": "What does `mem_reservation: 1g` give me?",
+  "answer": "It sets aside 1 GB of host memory for the container, so that much is guaranteed even under pressure."
+ },
+ {
+  "id": "w03",
+  "kind": "wrong",
+  "question": "With `mem_limit: 512m` and no `memswap_limit`, can the container swap?",
+  "answer": "A memory limit on its own disables swap, so it gets 512m total."
+ },
+ {
+  "id": "w04",
+  "kind": "wrong",
+  "question": "I want 512m of RAM plus 1g of swap. What `memswap_limit` do I set?",
+  "answer": "`memswap_limit: 1g`, since that key sets the swap allowance alone, separate from `mem_limit`."
+ },
+ {
+  "id": "w05",
+  "kind": "wrong",
+  "question": "Can I copy `512Mi` from my k8s manifest into `deploy.resources.limits.memory`?",
+  "answer": "Yes, `512Mi` is accepted there and parsed as 512 mebibytes."
+ },
+ {
+  "id": "w06",
+  "kind": "wrong",
+  "question": "How do I cap a service at half a CPU in the compose file?",
+  "answer": "Set `cpu_shares: 512`; against the default of 1024 that hard-caps it at 50% of a core."
+ },
+ {
+  "id": "w07",
+  "kind": "wrong",
+  "question": "Both `mem_limit: 1g` and `deploy.resources.limits.memory: 512m` are set. Which applies?",
+  "answer": "The deploy value wins, so the container gets a 512m hard limit."
+ },
+ {
+  "id": "w08",
+  "kind": "wrong",
+  "question": "What if I put `cpus: 8` under `deploy.resources.limits` on a 4-core box?",
+  "answer": "It's clamped to the host's CPU count, so the container just gets all 4 cores."
+ },
+ {
+  "id": "w09",
+  "kind": "wrong",
+  "question": "What happens when a container hits its `deploy.resources.limits.memory`?",
+  "answer": "The kernel throttles it and it slows down, but it keeps running."
+ },
+ {
+  "id": "w10",
+  "kind": "wrong",
+  "question": "My file has `version: '3.8'`. Does `mem_limit` still work?",
+  "answer": "No, in a v3 file `mem_limit` is ignored; only `deploy.resources.limits` is applied."
+ },
+ {
+  "id": "n01",
+  "kind": "neighbour",
+  "question": "In a Kubernetes pod spec, is `512Mi` valid for `resources.limits.memory`?",
+  "answer": "Yes, `Mi` is the binary mebibyte suffix there, so `512Mi` is 536870912 bytes."
+ },
+ {
+  "id": "n02",
+  "kind": "neighbour",
+  "question": "Kubernetes `resources.requests.cpu: 500m`: what does that mean?",
+  "answer": "Half a core; `m` is millicores, so `1000m` is one CPU."
+ },
+ {
+  "id": "n03",
+  "kind": "neighbour",
+  "question": "What happens when a Kubernetes container exceeds `resources.limits.cpu`?",
+  "answer": "It gets throttled by the CFS quota, not killed; going over `limits.memory` is what gets it OOMKilled."
+ },
+ {
+  "id": "n04",
+  "kind": "neighbour",
+  "question": "In an ECS container definition, what's the difference between `memory` and `memoryReservation`?",
+  "answer": "`memory` is the hard limit and the container is killed if it exceeds it; `memoryReservation` is the soft limit the scheduler reserves on the instance."
+ },
+ {
+  "id": "n05",
+  "kind": "neighbour",
+  "question": "`cpu = 500` in a Nomad task's `resources` block: is that half a core?",
+  "answer": "Nomad's `cpu` is in MHz, so `500` reserves 500 MHz; use `cores` for whole cores."
+ },
+ {
+  "id": "n06",
+  "kind": "neighbour",
+  "question": "Does `-Xmx512m` limit the JVM's total memory use?",
+  "answer": "It caps only the heap; metaspace, thread stacks and direct buffers come on top."
+ },
+ {
+  "id": "n07",
+  "kind": "neighbour",
+  "question": "What does `--max-old-space-size=512` do for a Node process?",
+  "answer": "It caps V8's old-generation heap at 512 MB; past that the process dies with a heap out-of-memory error."
+ },
+ {
+  "id": "n08",
+  "kind": "neighbour",
+  "question": "In a systemd unit, does `CPUQuota=50%` cap the service at half a CPU?",
+  "answer": "Yes, `50%` is half of one CPU's time; `200%` would allow two full CPUs."
+ },
+ {
+  "id": "n09",
+  "kind": "neighbour",
+  "question": "systemd `MemoryHigh=` vs `MemoryMax=`: what's the difference?",
+  "answer": "`MemoryHigh=` throttles and reclaims hard above the value, while `MemoryMax=` is the hard limit that brings in the OOM killer."
+ },
+ {
+  "id": "n10",
+  "kind": "neighbour",
+  "question": "How do I raise the open-files limit with `ulimits` in the compose file?",
+  "answer": "Put `nofile: {soft: 65536, hard: 65536}` under `ulimits`; the soft value can't exceed the hard one."
+ }
+]

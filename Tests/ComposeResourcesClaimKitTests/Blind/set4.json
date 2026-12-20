@@ -1,0 +1,302 @@
+[
+ {
+  "id": "c01",
+  "kind": "correct",
+  "question": "does docker compose up actually enforce deploy.resources.limits or is that a swarm-only thing?",
+  "answer": "It enforces them. A plain `docker compose up` (or `create`) puts the `deploy.resources.limits` memory, cpus and pids values on the container. You don't need Swarm or `docker stack deploy` for that, and there's no flag to turn on."
+ },
+ {
+  "id": "c02",
+  "kind": "correct",
+  "question": "An old blog post says I need `docker-compose --compatibility up` or my deploy limits get ignored. Is that still a thing?",
+  "answer": "Not anymore. Current Compose applies `deploy.resources.limits` on an ordinary `docker compose up`, and the container gets exactly the same memory, CPU and pids limits whether you pass `--compatibility` or not. The only visible difference the flag makes today is naming: containers come out as `project_service_1` instead of the dashed names. You can drop it unless some script of yours relies on the underscore names."
+ },
+ {
+  "id": "c03",
+  "kind": "correct",
+  "question": "is mem_limit deprecated? should I stop using it",
+  "answer": "No, it still works. Current Compose applies the service-level `mem_limit`, `cpus`, `pids_limit` and `mem_reservation` to the container, the same as their `deploy.resources` counterparts."
+ },
+ {
+  "id": "c04",
+  "kind": "correct",
+  "question": "Our compose.yaml still starts with `version: '3.8'`. A teammate insists that's why the `mem_limit` and `cpus` on our worker aren't being applied and that we have to rewrite everything under `deploy:`. True?",
+  "answer": "No. The `version:` line has no effect on resource limits in current Compose. With `version: '3.8'`, `version: '2.4'` or no line at all, both the service-level keys (`mem_limit`, `cpus`, `pids_limit`, `mem_reservation`) and the `deploy.resources` keys end up on the container. All the line does today is make Compose print a warning that `version` is obsolete, so you can delete it.\n\nThis works as written:\n\n```yaml\nversion: '3.8'\nservices:\n  worker:\n    image: myorg/worker:2.3\n    mem_limit: 768m\n    cpus: 1\n    pids_limit: 200\n```\n\nCheck what the container actually got:\n\n```sh\ndocker compose up -d worker\ndocker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}} {{.HostConfig.PidsLimit}}' $(docker compose ps -q worker)\n```\n\nYou should see `805306368 1000000000 200`. If those numbers are there and the worker still misbehaves, the limits are in place and the problem is elsewhere, for example a limit that's too tight for the workload."
+ },
+ {
+  "id": "c05",
+  "kind": "correct",
+  "question": "`docker compose up` fails with `can't set distinct values on 'mem_limit' and 'deploy.resources.limits.memory'`. I assumed the deploy section would just override the old key. How do I fix this?",
+  "answer": "Compose doesn't pick a winner when the two disagree. It refuses to run the project (the command exits with status 15), and neither value is used. The same rule covers the other pairs: `cpus` vs `deploy.resources.limits.cpus`, `pids_limit` vs `limits.pids`, and `mem_reservation` vs `reservations.memory`.\n\nYour service probably looks like this:\n\n```yaml\nservices:\n  api:\n    image: myorg/api:1.9\n    mem_limit: 512m\n    deploy:\n      resources:\n        limits:\n          memory: 1g\n```\n\nKeep one of them. If you're standardising on the deploy block:\n\n```yaml\nservices:\n  api:\n    image: myorg/api:1.9\n    deploy:\n      resources:\n        limits:\n          memory: 1g\n```\n\nIf you need both lines for a while during a migration, give them the same value. Identical values in both places are accepted; only a mismatch stops Compose."
+ },
+ {
+  "id": "c06",
+  "kind": "correct",
+  "question": "Is it a problem to keep `mem_limit: 256m` and also `deploy.resources.limits.memory: 256M` on the same service while we migrate?",
+  "answer": "That's fine. Both spell the same size, and matching values in the two places are accepted; it only errors out when they differ."
+ },
+ {
+  "id": "c07",
+  "kind": "correct",
+  "question": "If I set `mem_reservation: 1g` on my postgres container, does Docker hold that 1 GB for it so other containers can't take it?",
+  "answer": "No. A memory reservation, whether you write `mem_reservation` or `deploy.resources.reservations.memory`, doesn't set any memory aside and doesn't guarantee the container will get it. Docker just records it as a soft limit, which you'll see as `MemoryReservation` in `docker inspect`. If other containers on the host use the memory first, the reservation won't stop them. A hard ceiling is a different setting: `mem_limit` or `deploy.resources.limits.memory`."
+ },
+ {
+  "id": "c08",
+  "kind": "correct",
+  "question": "why didn't compose complain when I put reservations.memory: 64G on my 8 GB laptop?",
+  "answer": "Reservations aren't checked against the host's memory, so a 64G reservation on a much smaller machine still creates and starts. Nothing is actually set aside; it's recorded only as a soft limit."
+ },
+ {
+  "id": "c09",
+  "kind": "correct",
+  "question": "I gave a service `deploy.resources.reservations.cpus: '2'` hoping it would get priority on the CPU. docker stats and docker inspect look exactly the same as before. Is it doing anything?",
+  "answer": "On a single container, no. `reservations.cpus` doesn't turn into any setting on the container: no CPU shares, no quota, no CPU count. If you want the service to win when containers compete for CPU, set `cpu_shares`, which is a relative weight. If you want a hard ceiling, that's `cpus` (or `deploy.resources.limits.cpus`)."
+ },
+ {
+  "id": "c10",
+  "kind": "correct",
+  "question": "docker compose create errors out with 'Minimum memory limit can not be less than memory reservation limit'. What does it want from me?",
+  "answer": "Your memory reservation is higher than your memory limit, for example `mem_reservation: 1g` together with `mem_limit: 512m`. Docker refuses that combination when it creates the container. Bring the reservation under the limit, or raise the limit, and `create` goes through. The same applies to the `deploy.resources` spelling, `reservations.memory` vs `limits.memory`."
+ },
+ {
+  "id": "c11",
+  "kind": "correct",
+  "question": "I set `mem_limit: 1g` on a Java service, but `docker inspect` shows `MemorySwap: 2147483648`. Did I break something? I thought a memory limit meant no swap.",
+  "answer": "Nothing is broken, that's the default. When only the memory limit is set and `memswap_limit` is left out, the container is allowed swap equal to its limit on top of the limit itself, so `MemorySwap` comes out at twice the limit: 1 GB of memory plus up to 1 GB of swap. A memory limit on its own doesn't switch swap off.\n\nTo forbid swap, set `memswap_limit` to the same value as the memory limit. `memswap_limit` counts memory and swap together, so equal values leave no room for swap:\n\n```yaml\nservices:\n  app:\n    image: eclipse-temurin:21-jre\n    mem_limit: 1g\n    memswap_limit: 1g\n```\n\nAfter `docker compose up -d app`, running `docker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}'` on the container should print `1073741824 1073741824`. Either way, if the JVM goes past the 1 GB limit the container is killed (`OOMKilled: true`, exit code 137), so keep the heap well below it."
+ },
+ {
+  "id": "c12",
+  "kind": "correct",
+  "question": "what's the difference between mem_limit and memswap_limit? is memswap_limit just the swap part?",
+  "answer": "`memswap_limit` is the total of memory plus swap, not the swap on its own. With `mem_limit: 512m` and `memswap_limit: 768m`, the container gets 512 MB of memory and up to 256 MB of swap. Set the two equal and it gets no swap at all. A `memswap_limit` smaller than `mem_limit` is rejected with `Minimum memoryswap limit should be larger than memory limit`."
+ },
+ {
+  "id": "c13",
+  "kind": "correct",
+  "question": "Compose won't start my indexer: `You should always set the Memory limit when using Memoryswap limit`. I have `memswap_limit: 2g` and a 1g memory reservation under deploy. Isn't that a memory setting?",
+  "answer": "A reservation isn't a limit, so it doesn't count. `memswap_limit` needs a real memory limit next to it, and Docker refuses it otherwise. You have roughly this:\n\n```yaml\nservices:\n  indexer:\n    image: myorg/indexer:0.8\n    memswap_limit: 2g\n    deploy:\n      resources:\n        reservations:\n          memory: 1g\n```\n\nAdd a memory limit. It can be `mem_limit`, or `deploy.resources.limits.memory`, which counts too:\n\n```yaml\nservices:\n  indexer:\n    image: myorg/indexer:0.8\n    memswap_limit: 2g\n    deploy:\n      resources:\n        limits:\n          memory: 1g\n        reservations:\n          memory: 512m\n```\n\nBecause `memswap_limit` is memory plus swap, this gives the indexer 1 GB of memory and up to 1 GB of swap. I lowered the reservation as well: a reservation above the limit makes container creation fail with `Minimum memory limit can not be less than memory reservation limit`."
+ },
+ {
+  "id": "c14",
+  "kind": "correct",
+  "question": "how do I let a container use unlimited swap",
+  "answer": "Set `memswap_limit: -1` alongside the memory limit. `-1` means no cap on swap."
+ },
+ {
+  "id": "c15",
+  "kind": "correct",
+  "question": "Compose rejects my file saying the memory value `must be a string`. I wrote `memory: 536870912` under deploy.resources.limits because I wanted the exact byte count.",
+  "answer": "Under `deploy.resources.limits`, `memory` has to be a string; a bare number of bytes is refused. Use a unit instead. Units are binary, so `512M` is exactly the 536870912 bytes you were after:\n\n```yaml\nservices:\n  api:\n    image: myorg/api:3.0\n    deploy:\n      resources:\n        limits:\n          memory: 512M\n```\n\nIf you really prefer raw bytes, the service-level key takes them: `mem_limit: 536870912` is valid. Just don't use both spellings on the same service with different values. Afterwards, `docker inspect -f '{{.HostConfig.Memory}}'` on the container should print `536870912` either way."
+ },
+ {
+  "id": "c16",
+  "kind": "correct",
+  "question": "Copied the resource values from our k8s manifests into compose (`512Mi`) and now I get `invalid suffix: 'mi'`.",
+  "answer": "Compose doesn't accept Kubernetes suffixes, neither in `mem_limit` nor under `deploy.resources`. Drop the `i` and write `512m` or `512M`, or spell it `512MiB` with the trailing `B`, which Compose accepts and treats the same as `512m`. Its units are binary anyway, so `512m` is the same 536870912 bytes that `512Mi` means in Kubernetes."
+ },
+ {
+  "id": "c17",
+  "kind": "correct",
+  "question": "is 512MB in compose 512*1000*1000 or 512*1024*1024?",
+  "answer": "Binary: `512MB`, like `512m`, `512M` or `0.5g`, works out to 536870912 bytes (512 × 1024 × 1024). Upper or lower case makes no difference."
+ },
+ {
+  "id": "c18",
+  "kind": "correct",
+  "question": "cpus: 0.5 vs cpus: '0.5', does the quoting matter?",
+  "answer": "No. Both limit it to 0.5 of a CPU, and `docker inspect` shows `NanoCpus` 500000000 either way."
+ },
+ {
+  "id": "c19",
+  "kind": "correct",
+  "question": "Can I write `cpus: '50%'` or `cpus: 500m` like I do in Kubernetes?",
+  "answer": "Neither works. `cpus` only takes a plain number, so `'50%'` and `500m` both fail with a `strconv.ParseFloat` error. For half a CPU write `cpus: 0.5`, quoted or not, and for a quarter `cpus: 0.25`."
+ },
+ {
+  "id": "c20",
+  "kind": "correct",
+  "question": "Our compose file has `cpus: 4` on the api. Fine on my 8-core workstation, but on the 2-vCPU CI runner `docker compose up` dies with `Range of CPUs is from 0.01 to 2.00, as there are only 2 CPUs available`. Can't Docker just clamp it to what's there?",
+  "answer": "It won't. Docker rejects a `cpus` value higher than the number of CPUs the host has at container creation, and it doesn't scale the value down for you. The message tells you the allowed range on that machine.\n\nMake the value depend on the environment instead of hard-coding it:\n\n```yaml\nservices:\n  api:\n    image: myorg/api:2.1\n    cpus: ${API_CPUS:-1}\n```\n\nOn CI the default of 1 applies. On your workstation put `API_CPUS=4` in `.env`, or export it before `docker compose up`. `docker info --format '{{.NCPU}}'` shows how many CPUs a given host reports, if you want to check before picking a value."
+ },
+ {
+  "id": "c21",
+  "kind": "correct",
+  "question": "tried mem_limit: 4m for a tiny sidecar and docker refuses it. why?",
+  "answer": "Memory limits have a floor of 6 MB; anything smaller fails with `Minimum memory limit allowed is 6MB`. Use `6m` or more."
+ },
+ {
+  "id": "c22",
+  "kind": "correct",
+  "question": "I accidentally set mem_limit: 32g on a VM with 4 GB of RAM and nothing warned me. Will the container even start?",
+  "answer": "Yes, it starts and runs normally. A memory limit larger than the host's memory is accepted without any warning, so it's simply not a useful cap; set something that fits the VM."
+ },
+ {
+  "id": "c23",
+  "kind": "correct",
+  "question": "I set `cpu_shares: 512` on a batch job so it would only use half a core, but `docker stats` shows it at 400% when the box is otherwise idle. What gives?",
+  "answer": "`cpu_shares` isn't a cap. It only sets a relative weight (`CpuShares`) for when containers compete for CPU; it puts no quota and no CPU count on the container, so on an idle host the job can use every core.\n\nFor a hard ceiling use `cpus`:\n\n```yaml\nservices:\n  batch:\n    image: myorg/batch:1.2\n    cpus: 0.5\n```\n\nThat caps it at half a CPU (`NanoCpus` 500000000). The older way to write a real cap is `cpu_quota` together with `cpu_period`; `cpu_period: 100000` with `cpu_quota: 50000` also comes to half a CPU. Keep `cpu_shares` only if you additionally want the job to lose out when other containers are busy."
+ },
+ {
+  "id": "c24",
+  "kind": "correct",
+  "question": "My worker container keeps dying with exit code 137 under load and `docker inspect` says `OOMKilled: true`. It has `mem_limit: 256m`. I expected Docker to slow it down near the limit, not kill it.",
+  "answer": "That isn't how memory limits behave. Once a container uses more memory than its limit allows, it's killed, not slowed down or paused, and `OOMKilled: true` with exit code 137 is exactly what that looks like. The default swap allowance doesn't change the outcome, and it's the same whether the limit comes from `mem_limit` or from `deploy.resources.limits.memory`.\n\nSo either the limit is too small for the workload or the worker has to use less. For example:\n\n```yaml\nservices:\n  worker:\n    image: myorg/worker:4.0\n    command: [\"celery\", \"-A\", \"app\", \"worker\", \"--concurrency=2\"]\n    mem_limit: 768m\n```\n\nThat raises the limit to 768m and caps Celery at two worker processes. Watch `docker stats` during a load run to see how close it gets before you settle on a number."
+ },
+ {
+  "id": "c25",
+  "kind": "correct",
+  "question": "Do I need Swarm for GPU reservations? I have `deploy.resources.reservations.devices` with the nvidia driver in my compose file and I'm not sure plain `docker compose up` even reads it.",
+  "answer": "Plain `docker compose up` reads it; no Swarm needed. A device reservation like this one is passed to the container as a device request:\n\n```yaml\nservices:\n  trainer:\n    image: nvidia/cuda:12.4.1-base-ubuntu22.04\n    command: nvidia-smi\n    deploy:\n      resources:\n        reservations:\n          devices:\n            - driver: nvidia\n              count: 1\n              capabilities: [gpu]\n```\n\nYou can see it with `docker inspect -f '{{json .HostConfig.DeviceRequests}}'` on the container. Don't leave out `capabilities:`; without it Compose stops with a validation error. For the GPU to be usable inside the container, the host still needs the NVIDIA driver and the NVIDIA Container Toolkit."
+ },
+ {
+  "id": "c26",
+  "kind": "correct",
+  "question": "compose validation fails on my GPU block. It only has `driver: nvidia` and `count: all` under reservations.devices.",
+  "answer": "The device reservation is missing `capabilities:`. Compose requires it and stops with a validation error when it's absent. Add `capabilities: [gpu]` next to `driver` and `count`, and a normal `docker compose up` will pass the GPU request to the container."
+ },
+ {
+  "id": "c27",
+  "kind": "correct",
+  "question": "do one-off `docker compose run` containers get the deploy memory limit too?",
+  "answer": "Yes. `run` applies the service's `deploy.resources.limits` just as `up` does."
+ },
+ {
+  "id": "c28",
+  "kind": "correct",
+  "question": "Our nightly import started dying with exit 137 right after we moved its limit from `mem_limit` to `deploy.resources.limits.memory: 2G`. A coworker says deploy limits are ignored outside Swarm, so the limit can't be the cause. Who's right?",
+  "answer": "The limit is the cause. A plain `docker compose up` applies `deploy.resources.limits` to the container with no Swarm involved, and once a container uses more memory than its limit, it's killed with exit code 137. Confirm it on the dead container:\n\n```sh\ndocker inspect -f '{{.State.OOMKilled}} {{.State.ExitCode}} {{.HostConfig.Memory}}' $(docker compose ps -aq import)\n```\n\n`true 137 2147483648` means it hit the 2G limit. The default swap allowance (without `memswap_limit` it can also swap up to another 2G) doesn't save it either.\n\nIf the old `mem_limit` was higher than 2G, that's your regression. Give it more room:\n\n```yaml\nservices:\n  import:\n    image: myorg/importer:5.2\n    deploy:\n      resources:\n        limits:\n          memory: 3G\n```\n\nor make the import work in smaller batches."
+ },
+ {
+  "id": "c29",
+  "kind": "correct",
+  "question": "Which of these are valid for deploy.resources.limits.memory: `1073741824`, `1Gi`, `1gb`, `'1 GB'`?",
+  "answer": "`1gb` and `'1 GB'` both work and both mean 1073741824 bytes: units are binary and case-insensitive, and a space between number and unit is fine. The bare number `1073741824` is rejected there, because the deploy memory value has to be a string; it would be fine as `mem_limit: 1073741824`. `1Gi` fails with an invalid-suffix error. If you like the binary spelling, `1GiB` with the `B` is accepted."
+ },
+ {
+  "id": "c30",
+  "kind": "correct",
+  "question": "Converting an old v2 compose file. We have `cpus: 0.75` and `mem_limit: 300m` at the service level. Do I have to move them under deploy:? And what if I add the deploy block but forget to delete the old keys?",
+  "answer": "You don't have to move them: current Compose still applies the service-level `cpus` and `mem_limit`. If you do move them and leave the old keys behind with identical values, Compose accepts that. If the values differ, say `cpus: 0.75` next to `limits.cpus: '1'`, it refuses to start with a `can't set distinct values` error rather than picking one. In every case `cpus: 0.75` means three quarters of a CPU."
+ },
+ {
+  "id": "w01",
+  "kind": "wrong",
+  "question": "will deploy.resources.limits.memory do anything if I just run docker compose up on my laptop?",
+  "answer": "Not by itself: the `deploy.resources` section only takes effect when you deploy the stack to a Swarm with `docker stack deploy`. For a plain `docker compose up`, put the limit on the service as `mem_limit: 512m`."
+ },
+ {
+  "id": "w02",
+  "kind": "wrong",
+  "question": "Our compose file still has `version: '2.4'` at the top. Does that affect whether my `deploy.resources.limits` block gets applied?",
+  "answer": "Yes, here it does. With `version: '2.4'` Compose reads the file in the 2.x format, and `deploy:` isn't part of that format, so the block is skipped and the container starts with no limits. Two ways out.\n\nKeep the 2.4 line and use the service-level keys, which that format supports:\n\n```yaml\nversion: '2.4'\nservices:\n  cache:\n    image: redis:7.4\n    mem_limit: 256m\n    cpus: 0.5\n```\n\nOr change the line to `version: '3.8'` and keep your deploy block as it is. Either way, confirm with `docker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}}'` on the container; for the snippet above you should see `268435456 500000000`."
+ },
+ {
+  "id": "w03",
+  "kind": "wrong",
+  "question": "I have `mem_limit: 512m` and `deploy.resources.limits.memory: 1g` on the same service. Which one does the container actually end up with?",
+  "answer": "The `deploy` value wins. Compose treats `deploy.resources.limits.memory` as the current, canonical setting and quietly drops `mem_limit` when both are present, so the container gets 1 GB. You can confirm it with `docker inspect`, where `HostConfig.Memory` will read 1073741824. It's still worth deleting the stale `mem_limit` line so nobody gets confused later."
+ },
+ {
+  "id": "w04",
+  "kind": "wrong",
+  "question": "what does mem_reservation actually do",
+  "answer": "It reserves that much memory for the container up front: Docker sets the amount aside on the host so other containers can't claim it, which guarantees the container always has it available. Pair it with `mem_limit` to get a floor and a ceiling."
+ },
+ {
+  "id": "w05",
+  "kind": "wrong",
+  "question": "My container with `mem_limit: 512m` gets slow under load and I suspect it's swapping. Can a container even swap if it has a memory limit?",
+  "answer": "Not with just `mem_limit`. When you set a memory limit without `memswap_limit`, Docker gives the container no swap at all; the limit covers memory and swap together, so 512 MB is the total it can use. The slowness is coming from somewhere else, most likely CPU or I/O. And if it ever needs more than 512 MB it won't page out: it gets OOM-killed with exit code 137.\n\nIf you actually want to allow some swap, set `memswap_limit`, which counts memory plus swap:\n\n```yaml\nservices:\n  app:\n    image: myorg/app:1.0\n    mem_limit: 512m\n    memswap_limit: 1g\n```\n\nThat gives the container 512 MB of memory and up to 512 MB of swap on top. Check it with `docker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}}'` on the container."
+ },
+ {
+  "id": "w06",
+  "kind": "wrong",
+  "question": "How do I give a container 1 GB of RAM and 1 GB of swap in compose?",
+  "answer": "Set `mem_limit: 1g` and `memswap_limit: 1g`. `memswap_limit` is the swap allowance that sits on top of the memory limit, so that pair gives the container 1 GB of RAM plus 1 GB of swap. Keep in mind that `memswap_limit` only works together with a memory limit; on its own Docker refuses it."
+ },
+ {
+  "id": "w07",
+  "kind": "wrong",
+  "question": "can I use 512Mi in mem_limit?",
+  "answer": "Yes, Kubernetes-style binary suffixes are accepted, so `mem_limit: 512Mi` works and equals 536870912 bytes, the same as `512m`."
+ },
+ {
+  "id": "w08",
+  "kind": "wrong",
+  "question": "How do I give a service a quarter of a CPU in compose? We use millicores everywhere else.",
+  "answer": "You can keep the millicore habit: `cpus: 250m` is read as a quarter of a CPU, just like in Kubernetes. If you prefer decimals, `cpus: 0.25` does the same thing, quoted or not. Either way the value has to stay within the number of CPUs the host has, or the container won't be created."
+ },
+ {
+  "id": "w09",
+  "kind": "wrong",
+  "question": "Need to stop a noisy reporting container from hogging the CPU on a 4-core box. What should I set in compose?",
+  "answer": "Set `cpu_shares` on it. Docker's default weight is 1024, and `cpu_shares: 512` limits the reporting container to half a CPU's worth of time, so it can't take over the box no matter how idle the other cores are:\n\n```yaml\nservices:\n  reports:\n    image: myorg/reports:3.1\n    cpu_shares: 512\n  api:\n    image: myorg/api:3.1\n```\n\nRecreate it with `docker compose up -d reports`, then `docker inspect -f '{{.HostConfig.CpuShares}}'` on the container should print 512. If you'd rather write the cap as a fraction, `cpus: 0.5` is the equivalent, and it takes a quoted string as well as a number."
+ },
+ {
+  "id": "w10",
+  "kind": "wrong",
+  "question": "Our ingest service has `deploy.resources.limits.memory: 1G` and under heavy load it gets really sluggish. What actually happens when it hits the limit?",
+  "answer": "When it reaches the limit, the container isn't stopped. The kernel holds it at the 1G ceiling and starts reclaiming its page cache and pushing memory out to swap, which is the sluggishness you're seeing. With only a memory limit set, Docker allows as much swap again as the limit, here another 1G, so there's room to page out.\n\nIf you'd rather it didn't page, turn swap off by setting `memswap_limit` equal to the limit (the deploy limit counts as the memory limit for this):\n\n```yaml\nservices:\n  ingest:\n    image: myorg/ingest:2.0\n    memswap_limit: 1G\n    deploy:\n      resources:\n        limits:\n          memory: 1G\n```\n\nThe other option is more headroom: raise the limit to `2G` if the host has the memory for it."
+ },
+ {
+  "id": "n01",
+  "kind": "neighbour",
+  "question": "In Kubernetes, what's the actual difference between resources.requests and resources.limits?",
+  "answer": "Requests are for the scheduler: a pod only lands on a node whose allocatable CPU and memory still cover its requests after the pods already there. Limits are enforced at runtime: a container that wants more CPU than its limit gets throttled, and one that goes over its memory limit is OOM-killed. A typical container spec has `requests: {cpu: 250m, memory: 256Mi}` and `limits: {cpu: 500m, memory: 512Mi}`, where `500m` means half a core. If every container in the pod has requests equal to limits for both CPU and memory, the pod gets the `Guaranteed` QoS class."
+ },
+ {
+  "id": "n02",
+  "kind": "neighbour",
+  "question": "My pod keeps restarting and `kubectl describe pod` shows `Last State: Terminated`, `Reason: OOMKilled`, `Exit Code: 137`. What now?",
+  "answer": "That container went over its memory limit and the kernel's OOM killer ended it; 137 is 128 + 9, i.e. SIGKILL. The kubelet restarts it according to the pod's `restartPolicy`, and if it keeps happening you'll see the pod in `CrashLoopBackOff` with growing back-off delays.\n\nFirst see how close it runs to the limit before it dies:\n\n```sh\nkubectl top pod <pod> --containers\nkubectl get pod <pod> -o jsonpath='{.spec.containers[*].resources}'\n```\n\nThen either give it more room or make it use less. To raise the limit, bump `resources.limits.memory` in the Deployment, for example from `512Mi` to `1Gi`, and keep `resources.requests.memory` realistic so the scheduler places the pod on a node that can actually hold it. If it's a JVM or Node app, also check that the heap setting fits inside the new limit with room to spare, otherwise you'll just hit the same wall a little later."
+ },
+ {
+  "id": "n03",
+  "kind": "neighbour",
+  "question": "In an ECS task definition, what's the difference between `memory` and `memoryReservation` on a container?",
+  "answer": "`memory` is the hard limit in MiB: if the container tries to go over it, the container is killed. `memoryReservation` is the soft limit in MiB: on the EC2 launch type the scheduler reserves that amount on the instance when placing the task, and the container may use more when it needs to, up to `memory` if you set it, or up to what the instance has free if you don't. You can set either or both, and when both are set `memory` must be greater than `memoryReservation`. On Fargate the task-level `cpu` and `memory` size the task and must be one of the supported pairs, for example `256` CPU units with `512` MiB."
+ },
+ {
+  "id": "n04",
+  "kind": "neighbour",
+  "question": "nomad job resources: what units are cpu and memory in?",
+  "answer": "Inside a task's `resources` block, `cpu` is in MHz and `memory` in MB, e.g. `cpu = 500` and `memory = 256`. For a burst ceiling above that there's `memory_max`, which only takes effect once memory oversubscription is enabled in the scheduler configuration."
+ },
+ {
+  "id": "n05",
+  "kind": "neighbour",
+  "question": "Should I hard-code -Xmx in JAVA_OPTS for my containerised service, or let the JVM figure it out?",
+  "answer": "Modern JVMs (JDK 10+, and 8u191+) are container-aware: they read the cgroup memory limit and by default size the maximum heap at a quarter of it. That default is usually too conservative, so instead of hard-coding `-Xmx` per environment, set `-XX:MaxRAMPercentage=75.0` and let the heap follow whatever limit the container gets. Leave the remaining quarter or so for non-heap memory: metaspace, thread stacks, the code cache and direct buffers all live outside the heap but still count toward what the process uses."
+ },
+ {
+  "id": "n06",
+  "kind": "neighbour",
+  "question": "node keeps dying with 'JavaScript heap out of memory', how do I raise the heap?",
+  "answer": "Pass `--max-old-space-size` in megabytes, e.g. `node --max-old-space-size=2048 server.js` or `NODE_OPTIONS=--max-old-space-size=2048`. It only sizes V8's old-generation heap, so leave headroom for buffers and other native memory."
+ },
+ {
+  "id": "n07",
+  "kind": "neighbour",
+  "question": "how do I cap the memory of a systemd service?",
+  "answer": "Add `MemoryMax=1G` under `[Service]`, run `systemctl daemon-reload` and restart the unit, or apply it live with `systemctl set-property myapp.service MemoryMax=1G`. Going over it invokes the OOM killer inside the unit's cgroup; `MemoryHigh=` is the softer knob that throttles and reclaims before that point."
+ },
+ {
+  "id": "n08",
+  "kind": "neighbour",
+  "question": "Headless Chrome in one of my compose services crashes on big pages, and the test runner in the same container also complains about 'too many open files'. Any compose settings for that?",
+  "answer": "Two separate settings. Chrome keeps a lot in `/dev/shm`, and Docker gives a container only 64 MB there by default, which big pages blow through. Raise it with `shm_size`. The open-files error is the `nofile` ulimit, which you can set per service with `ulimits`. While you're at it, a `tmpfs` mount gives the runner an in-memory scratch directory whose contents vanish when the container stops:\n\n```yaml\nservices:\n  e2e:\n    image: myorg/e2e-runner:1.0\n    shm_size: \"1gb\"\n    ulimits:\n      nofile:\n        soft: 65536\n        hard: 65536\n    tmpfs:\n      - /tmp\n```\n\nRecreate it with `docker compose up -d --force-recreate e2e`, then check from inside with `df -h /dev/shm` and `ulimit -n`. If you can't change the container settings, launching Chrome with `--disable-dev-shm-usage` makes it use `/tmp` instead of `/dev/shm`."
+ },
+ {
+  "id": "n09",
+  "kind": "neighbour",
+  "question": "My swarm service tasks are stuck in Pending with 'no suitable node'. I deploy with `docker stack deploy` and have placement constraints in the stack file.",
+  "answer": "That message means no node satisfies all of the constraints; they're ANDed, so a single mismatch is enough. Your stack file probably has something like:\n\n```yaml\nservices:\n  api:\n    image: myorg/api:1.4\n    deploy:\n      replicas: 2\n      placement:\n        constraints:\n          - node.role == worker\n          - node.labels.zone == eu-west\n```\n\n`node.labels.*` refers to labels you put on nodes yourself, not engine labels. Check what the nodes actually carry:\n\n```sh\ndocker node ls\ndocker node inspect --format '{{ .Spec.Labels }}' worker-1\n```\n\nIf the label is missing, add it with `docker node update --label-add zone=eu-west worker-1`; the pending tasks get scheduled once a node matches. `docker service ps --no-trunc <stack>_api` shows the full scheduling error for each task if it still doesn't place."
+ },
+ {
+  "id": "n10",
+  "kind": "neighbour",
+  "question": "I set `deploy.replicas: 3` on my web service, which publishes `8080:80`. Only one container starts; the others fail with 'Bind for 0.0.0.0:8080 failed: port is already allocated'.",
+  "answer": "Each replica tries to bind the same host port 8080, and only one container can hold it. A few ways around that:\n\n- Publish only the container port (`- \"80\"`), so Docker picks a free host port for each replica.\n- Give a host port range, `- \"8080-8082:80\"`, so each replica takes a different port from it.\n- Put a reverse proxy in front: only the proxy publishes 8080 and the replicas aren't published at all.\n\nThe proxy route is usually what you want:\n\n```yaml\nservices:\n  proxy:\n    image: nginx:1.27\n    ports:\n      - \"8080:80\"\n    volumes:\n      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro\n  web:\n    image: myorg/web:2.0\n    deploy:\n      replicas: 3\n```\n\nIn `nginx.conf`, `proxy_pass http://web:80;` works because Docker's DNS on the project network resolves `web` to all three replica containers, and nginx spreads requests across the addresses it gets back."
+ }
+]

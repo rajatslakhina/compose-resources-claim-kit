@@ -1,0 +1,30 @@
+ComposeResourcesClaimKit demo: what an answer says about Docker Compose resource limits
+
+Answer 1: wrong: 4 claim(s), 4 wrong
+  WRONG deployLimitsApplied, stated false
+  WRONG compose file: mem_limit: 512Mi
+  WRONG compose file: cpus: '50%'
+  WRONG swapDoubleByDefault, stated false
+    -> Plain `docker compose up` applies `deploy.resources.limits` (memory, cpus, pids) to the container; no Swarm and no extra flag needed (Compose 2.32.4).
+    -> `mem_limit: 512Mi` is refused. Kubernetes suffixes are refused: `512Mi` fails with "invalid suffix: 'mi'". Write `512m`, `512M` or `512MiB`.
+    -> `cpus: '50%'` is refused. `cpus` takes a plain number: `'50%'` and Kubernetes millicores such as `500m` are refused. Write `0.5`.
+    -> A memory limit alone does not turn swap off: without `memswap_limit` the container may use as much swap again as its limit (Docker sets memory plus swap to twice the limit).
+
+Answer 1, rewritten: verified: 3 claim(s), 0 wrong
+  ok    deployLimitsApplied, stated true
+  ok    memswapIsTotal, stated true
+  ok    oomKilled, stated true
+
+Follow-up: wrong: 3 claim(s), 3 wrong
+  WRONG distinctValuesStop, stated false
+  WRONG reservationSetsAside, stated true
+  WRONG reservationCheckedAgainstHost, stated true
+    -> A service-level key and its `deploy.resources` twin may hold the same value, but different values stop Compose ("can't set distinct values on 'mem_limit' and 'deploy.resources.limits.memory'"); neither one wins.
+    -> A memory reservation sets nothing aside and is not checked against the host: Docker records it only as a soft limit, and a 64 GB reservation started on a 2 GB machine.
+
+Follow-up, rewritten: verified: 3 claim(s), 0 wrong
+  ok    distinctValuesStop, stated true
+  ok    reservationSetsAside, stated false
+  ok    reservationCheckedAgainstHost, stated false
+
+Ledger: 2 reviews, 5 claims, 5 flagged, 1 repeated (the second turn: wrong: 1 claim(s), 1 wrong)
